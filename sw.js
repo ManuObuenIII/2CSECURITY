@@ -2,7 +2,7 @@
 // Caches the app shell (splash, icons) so the app opens instantly and can show
 // its offline screen. The portal itself always loads live from Google.
 // Bump VERSION whenever you change index.html or the icons.
-const VERSION = 'v6';
+const VERSION = 'v7';
 const CACHE = '2c-security-' + VERSION;
 const SHELL = [
   './',

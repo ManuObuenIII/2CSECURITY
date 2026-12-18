@@ -31,8 +31,10 @@
     body{background:#8a0000 var(--red-metal);color:#fff}
 
     /* ---------- the app ---------- */
+    /* top/bottom only (no fixed height) so the portal always fills the screen,
+       also when Safari's toolbar hides and the visible area grows */
     #app{position:fixed;top:var(--sa-t);bottom:var(--sa-b);left:var(--sa-l);right:var(--sa-r);
-         width:calc(100% - var(--sa-l) - var(--sa-r));height:calc(100% - var(--sa-t) - var(--sa-b));
+         width:auto;height:auto;
          border:0;display:block;background:#e9e9ea;opacity:0;transition:opacity .45s ease}
     #app.ready{opacity:1}
 
