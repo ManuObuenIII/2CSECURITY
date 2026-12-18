@@ -31,10 +31,11 @@
     body{background:#8a0000 var(--red-metal);color:#fff}
 
     /* ---------- the app ---------- */
-    /* top/bottom only (no fixed height) so the portal always fills the screen,
-       also when Safari's toolbar hides and the visible area grows */
-    #app{position:fixed;top:var(--sa-t);bottom:var(--sa-b);left:var(--sa-l);right:var(--sa-r);
-         width:auto;height:auto;
+    /* dvh follows the visible screen, so the portal still fills it when Safari's toolbar hides */
+    #app{position:fixed;top:var(--sa-t);left:var(--sa-l);
+         width:calc(100vw - var(--sa-l) - var(--sa-r));
+         height:calc(100vh - var(--sa-t) - var(--sa-b));
+         height:calc(100dvh - var(--sa-t) - var(--sa-b));
          border:0;display:block;background:#e9e9ea;opacity:0;transition:opacity .45s ease}
     #app.ready{opacity:1}
 
