@@ -64,17 +64,6 @@
     .ic{font-size:42px;line-height:1}
     code{background:rgba(0,0,0,.25);padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
 
-    /* ---------- install prompt ---------- */
-    #install{position:fixed;z-index:20;left:50%;bottom:calc(16px + var(--sa-b));transform:translate(-50%,140%);
-             display:flex;align-items:center;gap:12px;width:min(92vw,420px);padding:10px 10px 10px 12px;border-radius:18px;
-             background:rgba(22,24,29,.96);color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-    #install.show{transform:translate(-50%,0)}
-    #install img{width:44px;height:44px;border-radius:11px;background:#fff;flex-shrink:0}
-    #install .txt{flex:1;min-width:0;font-size:13px;line-height:1.35}
-    #install b{display:block;font-size:14px}
-    #install .go{border:0;border-radius:11px;padding:10px 14px;font-weight:800;font-family:inherit;color:#fff;background:var(--red-metal);cursor:pointer}
-    #install .x{border:0;background:none;color:#9ca3af;font-size:20px;width:34px;height:34px;cursor:pointer}
-    .share{display:inline-block;width:16px;height:16px;vertical-align:-3px}
 
     /* ---------- badge scanner (runs here so the phone allows the camera) ---------- */
     #scanner{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);
@@ -147,14 +136,6 @@
   <iframe id="app" title="2C Security Portal"
           allow="camera *; clipboard-read *; clipboard-write *; autoplay *; fullscreen *"></iframe>
 
-  <!-- Install prompt (Android / desktop / iPhone hint) -->
-  <div id="install" role="dialog" aria-label="Install app">
-    <img src="icon-192.png" alt="">
-    <div class="txt" id="installTxt"><b>Install 2C Security</b>Open it from your home screen like a normal app.</div>
-    <button class="go" id="installGo">Install</button>
-    <button class="x" id="installX" aria-label="Dismiss">×</button>
-  </div>
-
   <!-- Badge scanner: opened by the portal's "Scan ID" button -->
   <div id="scanner" hidden role="dialog" aria-modal="true" aria-label="Scan badge">
     <div class="sc-sheet">
@@ -225,32 +206,6 @@
   $('offlineRetry').onclick = boot;
   addEventListener('online', () => { if (!loaded || !$('offline').hidden) boot(); });
   addEventListener('offline', () => { if (!loaded) show('offline'); });
-
-  // ---------- Install prompt ----------
-  const DISMISS_KEY = 'installDismissedAt';
-  function dismissedRecently() { try { return Date.now() - (+localStorage.getItem(DISMISS_KEY) || 0) < 3 * 86400000; } catch (e) { return false; } }
-  function hideInstall(remember) { $('install').classList.remove('show'); if (remember) try { localStorage.setItem(DISMISS_KEY, Date.now()); } catch (e) {} }
-  let deferredPrompt = null;
-
-  addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferredPrompt = e;
-    if (!isStandalone && !dismissedRecently()) setTimeout(() => $('install').classList.add('show'), 1500);
-  });
-  $('installGo').onclick = async () => {
-    if (!deferredPrompt) return hideInstall(true);
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice.catch(() => {});
-    deferredPrompt = null; hideInstall(false);
-  };
-  $('installX').onclick = () => hideInstall(true);
-  addEventListener('appinstalled', () => hideInstall(false));
-
-  const isiOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (isiOS && !isStandalone && !dismissedRecently()) {
-    $('installTxt').innerHTML = '<b>Install 2C Security</b>Tap <svg class="share" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Share, then <b style="display:inline">Add to Home Screen</b>.';
-    $('installGo').hidden = true;
-    setTimeout(() => $('install').classList.add('show'), 2000);
-  }
 
   // ---------- Badge scanner ----------
   // Google's frames around the portal don't pass camera permission through (iPhone blocks it),
