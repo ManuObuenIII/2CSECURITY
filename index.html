@@ -169,7 +169,7 @@
   const OLD_URL = 'https://script.google.com/macros/s/AKfycbwKncLkdNSakLvP81q6UOLZHeg5-rKK3Mj3RNq2Z4ArORStlHxJNvQklgDIXPpg31qW/exec';
   // The same portal on the 2C server on Google Cloud. Add ?server=new to this page's address to open it from there (to try it).
   // At the switch set USE_NEW to true: from then on everybody gets the new server (?server=old still opens the old one).
-  const NEW_URL = 'https://security.35-240-145-129.sslip.io/exec';
+  const NEW_URL = 'https://security.srv.2ctechsystems.com/exec';
   const USE_NEW = false;
   const pick = /[?&]server=(new|old)(&|$)/.exec(location.search);
   const useNew = pick ? pick[1] === 'new' : USE_NEW;
