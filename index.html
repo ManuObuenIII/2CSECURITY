@@ -166,7 +166,15 @@
   // =====================================================================
   //  PASTE YOUR SECURITY PORTAL LINK HERE (Apps Script → Deploy → Web app URL)
   // =====================================================================
-  const APP_URL = 'https://script.google.com/macros/s/AKfycbwKncLkdNSakLvP81q6UOLZHeg5-rKK3Mj3RNq2Z4ArORStlHxJNvQklgDIXPpg31qW/exec';
+  const OLD_URL = 'https://script.google.com/macros/s/AKfycbwKncLkdNSakLvP81q6UOLZHeg5-rKK3Mj3RNq2Z4ArORStlHxJNvQklgDIXPpg31qW/exec';
+  // The same portal on the 2C server on Google Cloud. Add ?server=new to this page's address to open it from there (to try it).
+  // At the switch set USE_NEW to true: from then on everybody gets the new server (?server=old still opens the old one).
+  const NEW_URL = 'https://security.35-240-145-129.sslip.io/exec';
+  const USE_NEW = false;
+  const pick = /[?&]server=(new|old)(&|$)/.exec(location.search);
+  const useNew = pick ? pick[1] === 'new' : USE_NEW;
+  const APP_URL = useNew ? NEW_URL : OLD_URL;
+  const NEW_ORIGIN = NEW_URL.replace(/^(https:\/\/[^\/]+).*$/, '$1');
   // =====================================================================
 
   const $ = id => document.getElementById(id);
@@ -185,7 +193,7 @@
   }
 
   function boot() {
-    if (!/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) { show('setup'); return; }
+    if (!useNew && !/^https:\/\/script\.google\.com\/.+\/exec/.test(APP_URL)) { show('setup'); return; }
     if (!navigator.onLine) { show('offline'); return; }
     loaded = false; startedAt = Date.now();
     $('splashMsg').textContent = 'Loading…'; $('splashRetry').hidden = true;
@@ -215,7 +223,7 @@
               torch: false, done: false, gen: 0, open: false, canvas: null, ctx: null, jsqr: null };
 
   addEventListener('message', e => {
-    if (!PORTAL_ORIGIN.test(e.origin) || !e.source) return;
+    if (!(PORTAL_ORIGIN.test(e.origin) || (useNew && e.origin === NEW_ORIGIN)) || !e.source) return;
     const d = e.data || {};
     if (d.type === '2c-hello') e.source.postMessage({ type: '2c-host', scan: true, v: 1 }, e.origin);
     else if (d.type === '2c-scan') openScanner(e.source, e.origin);
